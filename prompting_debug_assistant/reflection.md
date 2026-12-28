@@ -1,0 +1,16 @@
+# Reflection on AI-Assisted Debugging
+
+## Introduction
+In this project, I built a small debugging suite across JavaScript, Python, and C covering five distinct error types: a syntax error (`bug1.js`), a logical precedence bug (`bug2.js`), a runtime `ZeroDivisionError` (`bug3.py`), an off-by-one loop bug (`bug4.py`), and a C pointer-decay `sizeof` issue (`bug5.c`). Using an AI assistant, I analyzed each bug, applied the suggested fixes inside `bug_fixes/`, verified them with assertions, and documented structured bug reports. My goal was to evaluate where AI genuinely accelerates debugging and where human oversight remains irreplaceable.
+
+## AI Strengths
+The easiest issues for the AI to solve were syntax and runtime exceptions, especially `bug1.js`, where it immediately spotted the missing parenthesis before `{` in `if (order.delivered && order.quantity > 0 {`, and `bug3.py`, where it quickly proposed an explicit `if count == 0: return 0.0` guard. It also handled the C pointer-decay rule cleanly by identifying why `sizeof(nums) / sizeof(nums[0])` returns `2` instead of `5` on a 64-bit machine. As recorded in `ai_debug_log.md`, its diagnosis was direct: "When an array is passed to `sum_array(int nums[])`, it decays to a pointer (`int *`)." Overall, immediate explanations and suggested fixes made initial diagnosis noticeably faster than searching documentation.
+
+## AI Weaknesses
+The hardest problems for AI assistance were silent logical bugs where code ran without crashing, specifically `bug2.js` and `bug4.py`. In `bug2.js`, the script printed `118` instead of `108`; without providing the expected output and business rule in my prompt, the AI could not know whether the discount applied only to `deliveryFee` or to the entire invoice. In `bug4.py`, the AI proposed `start = max(0, len(items) - n)` and suggested slicing (`items[-n:]`) as an alternative. That alternative is risky without strict validation: if `n` is `0`, `items[-0:]` returns the full list in Python rather than an empty one.
+
+## Human Role
+My trust level in AI suggestions stayed moderate, never blind. Human intuition and careful testing were critical in several moments. First, confirming the real intent behind `bug2.js` required understanding the invoice rule, not just syntax. Second, I manually wrote extra boundary assertions beyond the original examples, checking empty arrays, zero discounts, `n=0`, `n=6`, single-element C arrays, and zero-length calls. Third, in `bug5_fixed.c`, human judgment ruled out a sentinel value like `-1`, since real numbers could collide with it. Finally, troubleshooting environment issues, such as Bash quoting errors and matching the directory path required by the checker, depended purely on reading local output.
+
+## Conclusion
+Overall, AI made debugging faster for spotting familiar mistakes, explaining root causes, and drafting documentation. However, it cannot replace developer judgment. Reading stack traces correctly, supplying concrete expected outputs, questioning subtle edge cases, and verifying every change with real tests remain essential. Used as a disciplined assistant rather than an autopilot, AI meaningfully improves both speed and code reliability.
